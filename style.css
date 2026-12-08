@@ -1,0 +1,31 @@
+:root{--bg:#07080c;--panel:#0f1a2e;--panel2:#142238;--ink:#f3ead6;--mut:#a79f8c;--gold:#e0a93e;--gold2:#b9852a;--line:#243452}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,"Noto Sans Gurmukhi","Gurmukhi Sangam MN",system-ui,sans-serif}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#0a0e18;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-size:20px}.logo{color:var(--gold);font-size:24px}
+nav{display:flex;gap:8px;flex:1;overflow-x:auto}
+nav button,.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px 16px;font:inherit;min-height:44px;white-space:nowrap}
+nav button.on{background:var(--gold);color:#1a1204;border-color:var(--gold);font-weight:600}
+.btn{background:var(--gold);color:#1a1204;border:0;border-radius:14px;padding:10px 20px;font:inherit;font-weight:700;min-height:44px}
+.btn:active,.ghost:active{background:var(--gold2)}.btn:disabled{opacity:.5}
+main{flex:1;min-height:0;position:relative}
+.pane{display:none;height:100%;padding:14px 16px;flex-direction:column;gap:10px;max-width:1100px;margin:0 auto}
+.pane.on{display:flex}
+.row{display:flex;gap:10px;align-items:stretch}.row.small{justify-content:flex-start}
+input,textarea,select{flex:1;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;min-height:44px;resize:none}
+select{flex:0}
+input:focus,textarea:focus{outline:2px solid var(--gold2)}
+.log,.out{flex:1;min-height:0;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+#d3 .out,#appmk .out{flex:0 0 auto;max-height:90px;padding:8px 14px}
+.out:empty{display:none}
+.msg{margin:8px 0;padding:10px 14px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word;max-width:92%}
+.msg.u{background:var(--panel2);margin-left:auto;border:1px solid var(--gold2)}.msg.a{background:#0b1322;border:1px solid var(--line)}
+.frame{flex:1;min-height:300px;width:100%;background:#000;border:1px solid var(--line);border-radius:16px}
+.err{color:#f0c27a;background:#2a1d08;border:1px solid var(--gold2);border-radius:12px;padding:10px 14px;margin:6px 0}
+.err button{margin-left:10px}
+.hit{border-bottom:1px solid var(--line);padding:10px 0}.hit a{color:var(--gold);font-weight:600;text-decoration:none}.hit p{margin:4px 0;color:var(--mut)}
+.sum{white-space:pre-wrap;background:var(--panel2);border-radius:12px;padding:12px;margin-bottom:10px}
+#imOut img{max-width:100%;border-radius:14px;display:block;margin:8px 0}
+.spin{color:var(--mut)}
+@media (max-width:700px){.row{flex-wrap:wrap}.brand b{font-size:17px}}

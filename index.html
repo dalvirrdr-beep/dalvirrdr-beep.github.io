@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Free AI</title>
+<meta name="theme-color" content="#07080c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Free AI">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">✦</span><b data-i="title"></b></div>
+  <nav id="tabs"></nav>
+  <button id="langBtn" class="ghost" aria-label="language">EN / ਪੰ</button>
+</header>
+<main>
+  <section id="chat" class="pane">
+    <div id="chatLog" class="log"></div>
+    <div class="row"><textarea id="chatIn" rows="2" data-p="chatPh"></textarea>
+    <button id="chatSend" class="btn" data-i="send"></button></div>
+    <div class="row small"><button id="chatClear" class="ghost" data-i="clear"></button></div>
+  </section>
+  <section id="search" class="pane">
+    <div class="row"><input id="qIn" type="search" data-p="searchPh"><button id="qGo" class="btn" data-i="search"></button></div>
+    <div id="qOut" class="out"></div>
+  </section>
+  <section id="image" class="pane">
+    <div class="row"><input id="imPrompt" data-p="imgPh"><button id="imGo" class="btn" data-i="make"></button></div>
+    <div class="row small"><select id="imSize"><option value="1024x1024">1:1</option><option value="1280x720">16:9</option><option value="720x1280">9:16</option><option value="1024x768">4:3</option></select></div>
+    <div id="imOut" class="out"></div>
+  </section>
+  <section id="d3" class="pane">
+    <div class="row"><input id="d3Prompt" data-p="d3Ph"><button id="d3Go" class="btn" data-i="make"></button></div>
+    <div id="d3Msg" class="out"></div>
+    <iframe id="d3Frame" sandbox="allow-scripts" class="frame"></iframe>
+  </section>
+  <section id="appmk" class="pane">
+    <div class="row"><input id="apPrompt" data-p="appPh"><button id="apGo" class="btn" data-i="make"></button></div>
+    <div id="apMsg" class="out"></div>
+    <div class="row small"><button id="apCopy" class="ghost" data-i="copy"></button><button id="apDl" class="ghost" data-i="download"></button></div>
+    <iframe id="apFrame" sandbox="allow-scripts allow-forms allow-modals" class="frame"></iframe>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
