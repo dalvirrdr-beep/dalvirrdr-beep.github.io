@@ -1,0 +1,26 @@
+{
+  "name": "Rent Tracker · ਕਿਰਾਇਆ ਹਿਸਾਬ",
+  "short_name": "Rent Tracker",
+  "description": "Private offline rent tracker for shop tenants",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07080c",
+  "theme_color": "#07080c",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

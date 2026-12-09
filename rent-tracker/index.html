@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'">
+<title>Rent Tracker · ਕਿਰਾਇਆ ਹਿਸਾਬ</title>
+<meta name="theme-color" content="#07080c">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Private, offline rent tracker for shop tenants. Data stays on your device.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Rent Tracker">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" id="appleIcon" href="icon.svg">
+<style>
+:root{--bg:#07080c;--bg2:#0c1116;--panel:#101a2b;--panel2:#15233a;--line:#223250;--ivory:#f3ead8;--muted:#a3adbb;--gold:#e0a93b;--gold2:#f0c266;--teal:#33b5a5;--coral:#e07a5f;--ok:#4fbf9a;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--ivory);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Gurmukhi","Gurmukhi MN","Noto Sans",sans-serif;font-size:16px;line-height:1.45}
+body{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,var(--bg) 0,var(--bg2) 100%) fixed;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:rgba(7,8,12,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{width:34px;height:34px;border-radius:9px;flex:none}
+h1{font-size:19px;margin:0;font-weight:700;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h2{font-size:18px;margin:0 0 10px;color:var(--gold2)}
+h3{font-size:15px;margin:16px 0 8px;color:var(--muted);font-weight:600;text-transform:none}
+.hdr-actions{display:flex;gap:8px}
+main{max-width:720px;margin:0 auto;padding:14px}
+button,.btn{font:inherit;color:var(--ivory);background:var(--panel2);border:1px solid var(--line);border-radius:14px;min-height:48px;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;text-align:center}
+button:active,.btn:active{transform:scale(.97)}
+.primary{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:700}
+.teal{background:transparent;border-color:var(--teal);color:var(--teal)}
+.danger{background:transparent;border-color:var(--coral);color:var(--coral)}
+.small{min-height:44px;padding:8px 12px;font-size:15px}
+.ghost{background:transparent}
+.full{width:100%}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.muted{color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 auto}
+.between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.monthbar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.monthbar .lbl{flex:1;text-align:center;font-size:20px;font-weight:700;color:var(--ivory)}
+.monthbar button{width:52px;padding:0;font-size:22px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px}
+.tile .k{font-size:13px;color:var(--muted)}
+.tile .v{font-size:21px;font-weight:700;margin-top:2px;word-break:break-word}
+.tile.gold .v{color:var(--gold2)}.tile.teal .v{color:var(--teal)}
+.bar{height:8px;background:#0a1220;border-radius:6px;overflow:hidden;margin:8px 0}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));border-radius:6px}
+.badge{display:inline-block;padding:3px 11px;border-radius:99px;font-size:13px;font-weight:700;border:1px solid;white-space:nowrap}
+.b-paid{color:var(--ok);border-color:var(--ok);background:rgba(79,191,154,.1)}
+.b-partial{color:var(--gold2);border-color:var(--gold);background:rgba(224,169,59,.1)}
+.b-pending{color:var(--muted);border-color:var(--muted)}
+.b-overdue{color:var(--coral);border-color:var(--coral);background:rgba(224,122,95,.1)}
+.name{font-size:18px;font-weight:700}
+.nums{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin:6px 0}
+.nums b{color:var(--ivory)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.actions>*{flex:1 1 40%}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:rgba(7,8,12,.96);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;border:0;background:transparent;border-radius:12px;color:var(--muted);flex-direction:column;gap:2px;font-size:13px;min-height:54px}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--gold2);background:var(--panel)}
+label{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:48px;background:#0a1220;color:var(--ivory);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color-scheme:dark}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0}
+textarea{min-height:80px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#sheet{position:fixed;inset:0;z-index:40;display:none}
+#sheet.open{display:block}
+.sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.65)}
+.sheet-box{position:absolute;left:0;right:0;bottom:0;max-height:92dvh;max-height:92vh;overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+#confirm{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7);padding:20px}
+#confirm.open{display:flex}
+#confirm .box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;max-width:420px;width:100%}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:70;display:none;justify-content:center}
+#toast.open{display:flex}
+#toast .t{background:var(--panel2);border:1px solid var(--gold);border-radius:14px;padding:10px 14px;display:flex;gap:12px;align-items:center;max-width:520px}
+#toast button{min-height:40px;padding:4px 12px}
+#lock{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+#lock.open{display:flex}
+#lock input{max-width:240px;text-align:center;font-size:26px;letter-spacing:10px}
+.list>div{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.list>div:last-child{border-bottom:0}
+.big{font-size:28px;font-weight:800}
+.seg{display:flex;gap:8px}.seg button{flex:1}.seg .on{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:700}
+.empty{text-align:center;padding:30px 10px}
+.warn{border-color:var(--gold);color:var(--gold2)}
+ol,ul{padding-left:20px;margin:6px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#0c1116"/><path d="M185 150H255C320 150 320 262 255 262H185M165 150H345M165 205H345M185 262L330 400" stroke="#e0a93b" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><h1 id="ttl"></h1></div>
+  <div class="hdr-actions"><button class="small" id="lockBtn" data-act="lockNow" style="display:none" aria-label="Lock">🔒</button><button class="small" id="langBtn" data-act="toggleLang"></button></div>
+</header>
+<main id="view"></main>
+<nav id="nav"></nav>
+<div id="sheet"></div>
+<div id="confirm"></div>
+<div id="toast"></div>
+<div id="lock"></div>
+<script>
+(function(){
+'use strict';
+var KEY='rt_data_v1',PINKEY='rt_pin_v1';
+var MON={
+ en:['January','February','March','April','May','June','July','August','September','October','November','December'],
+ pa:['ਜਨਵਰੀ','ਫ਼ਰਵਰੀ','ਮਾਰਚ','ਅਪ੍ਰੈਲ','ਮਈ','ਜੂਨ','ਜੁਲਾਈ','ਅਗਸਤ','ਸਤੰਬਰ','ਅਕਤੂਬਰ','ਨਵੰਬਰ','ਦਸੰਬਰ']};
+var TX={
+en:{
+ title:'Rent Tracker',tabMonth:'Month',tabTenants:'Tenants',tabSettings:'Settings',
+ expected:'Total expected',collected:'Collected',pending:'Pending',paidCount:'Paid',
+ of:'of',tenantsWord:'tenants',
+ paid:'Paid',partial:'Partial',pend:'Pending',overdue:'Overdue',
+ rent:'Rent',paidAmt:'Paid',left:'Left',dueBy:'Due by day {d}',
+ markPaid:'Mark paid',addPay:'Add payment',remind:'Remind',history:'History',edit:'Edit',del:'Delete',
+ today:'This month',noTenants:'No tenants yet',noTenantsHint:'Add your first tenant to start tracking rent.',addTenant:'Add tenant',
+ noneThisMonth:'No active tenants in this month.',
+ tName:'Tenant name',tShop:'Shop name / number',tPhone:'Phone (optional)',tRent:'Monthly rent (₹)',tDue:'Due day of month (1–31)',tStart:'Start month',tEnd:'Last month (optional, if left)',tNotes:'Notes (optional)',
+ editTenant:'Edit tenant',save:'Save',cancel:'Cancel',close:'Close',
+ pAmount:'Amount (₹)',pDate:'Payment date',pMonth:'For month',pMode:'Mode',pNote:'Note (optional)',cash:'Cash',upi:'UPI',bank:'Bank',
+ editPay:'Edit payment',
+ balance:'Balance due',advance:'Advance paid',monthsOwed:'Months owed',payments:'Payments',noPayments:'No payments yet.',nothingOwed:'Nothing owed. All clear!',
+ confirmDelT:'Delete {n} and all {c} of their payments? This cannot be undone.',confirmDelP:'Delete this payment of {a}?',
+ yesDelete:'Yes, delete',
+ paidToast:'{n}: {a} marked paid',undo:'Undo',saved:'Saved',deleted:'Deleted',
+ lang:'Language',ownerName:'Your name (added to reminders, optional)',
+ backup:'Backup & restore',backupHint:'Your data lives only on this phone. Download a backup regularly and keep it safe (e.g. in Google Drive or email it to yourself).',
+ export:'Download backup (JSON)',import:'Restore from backup',lastBackup:'Last backup: {d}',never:'never',
+ importConfirm:'Restore this backup? It will REPLACE all data currently in the app ({t} tenants, {p} payments).',importOk:'Backup restored',importBad:'This file is not a valid backup.',
+ privacy:'Privacy',privacyTxt:'All data stays only on this device. Nothing is sent to any server, no accounts, no tracking. WhatsApp opens only when you tap Remind, and you still press send yourself.',
+ pinTitle:'App PIN lock (optional)',pinHint:'A 4–6 digit PIN asked when the app opens. It is a simple privacy lock, not full encryption. If you forget it you must clear the site data (and lose data not backed up), so keep a backup.',
+ setPin:'Set PIN',changePin:'Change PIN',removePin:'Remove PIN',curPin:'Current PIN',newPin:'New PIN (4–6 digits)',confirmPin:'Repeat new PIN',pinMismatch:'PINs do not match',pinBad:'PIN must be 4 to 6 digits',pinWrong:'Wrong PIN',pinSet:'PIN set',pinRemoved:'PIN removed',
+ unlock:'Unlock',enterPin:'Enter PIN',locked:'Rent Tracker is locked',lockNow:'Lock now',
+ install:'Add to home screen',installBtn:'Install app',installHow:'Android (Chrome): menu ⋮ → Add to Home screen / Install app. iPhone/iPad (Safari): Share → Add to Home Screen.',
+ remindMsg:'Hello {name} ji, a gentle reminder that the rent of {amt}{shop} for {month} is still pending. Kindly pay at your convenience. Thank you.',
+ invalid:'Please check the fields',needName:'Enter a name',needRent:'Enter the rent amount',needAmt:'Enter an amount',badMonth:'Use format YYYY-MM',ended:'Ended',
+ startsOn:'from {m}'
+},
+pa:{
+ title:'ਕਿਰਾਇਆ ਹਿਸਾਬ',tabMonth:'ਮਹੀਨਾ',tabTenants:'ਕਿਰਾਏਦਾਰ',tabSettings:'ਸੈਟਿੰਗਾਂ',
+ expected:'ਕੁੱਲ ਬਣਦਾ ਕਿਰਾਇਆ',collected:'ਵਸੂਲ ਹੋਇਆ',pending:'ਬਕਾਇਆ',paidCount:'ਭੁਗਤਾਨ ਹੋਇਆ',
+ of:'ਵਿੱਚੋਂ',tenantsWord:'ਕਿਰਾਏਦਾਰ',
+ paid:'ਪੂਰਾ ਮਿਲਿਆ',partial:'ਕੁਝ ਮਿਲਿਆ',pend:'ਬਾਕੀ',overdue:'ਦੇਰੀ ਹੋਈ',
+ rent:'ਕਿਰਾਇਆ',paidAmt:'ਮਿਲਿਆ',left:'ਬਾਕੀ',dueBy:'ਹਰ ਮਹੀਨੇ {d} ਤਾਰੀਖ਼ ਤੱਕ',
+ markPaid:'ਪੂਰਾ ਮਿਲਿਆ',addPay:'ਭੁਗਤਾਨ ਜੋੜੋ',remind:'ਯਾਦ ਕਰਵਾਓ',history:'ਹਿਸਾਬ',edit:'ਸੋਧੋ',del:'ਹਟਾਓ',
+ today:'ਇਹ ਮਹੀਨਾ',noTenants:'ਹਾਲੇ ਕੋਈ ਕਿਰਾਏਦਾਰ ਨਹੀਂ',noTenantsHint:'ਕਿਰਾਇਆ ਲਿਖਣਾ ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਪਹਿਲਾ ਕਿਰਾਏਦਾਰ ਜੋੜੋ।',addTenant:'ਕਿਰਾਏਦਾਰ ਜੋੜੋ',
+ noneThisMonth:'ਇਸ ਮਹੀਨੇ ਕੋਈ ਚਾਲੂ ਕਿਰਾਏਦਾਰ ਨਹੀਂ।',
+ tName:'ਕਿਰਾਏਦਾਰ ਦਾ ਨਾਂ',tShop:'ਦੁਕਾਨ ਦਾ ਨਾਂ / ਨੰਬਰ',tPhone:'ਫ਼ੋਨ ਨੰਬਰ (ਜ਼ਰੂਰੀ ਨਹੀਂ)',tRent:'ਮਹੀਨੇ ਦਾ ਕਿਰਾਇਆ (₹)',tDue:'ਕਿਰਾਏ ਦੀ ਤਾਰੀਖ਼ (1–31)',tStart:'ਸ਼ੁਰੂ ਹੋਣ ਦਾ ਮਹੀਨਾ',tEnd:'ਆਖ਼ਰੀ ਮਹੀਨਾ (ਜ਼ਰੂਰੀ ਨਹੀਂ, ਜੇ ਛੱਡ ਗਿਆ)',tNotes:'ਨੋਟ (ਜ਼ਰੂਰੀ ਨਹੀਂ)',
+ editTenant:'ਕਿਰਾਏਦਾਰ ਸੋਧੋ',save:'ਸੰਭਾਲੋ',cancel:'ਰੱਦ ਕਰੋ',close:'ਬੰਦ ਕਰੋ',
+ pAmount:'ਰਕਮ (₹)',pDate:'ਭੁਗਤਾਨ ਦੀ ਤਾਰੀਖ਼',pMonth:'ਕਿਸ ਮਹੀਨੇ ਦਾ',pMode:'ਤਰੀਕਾ',pNote:'ਨੋਟ (ਜ਼ਰੂਰੀ ਨਹੀਂ)',cash:'ਨਕਦ',upi:'UPI',bank:'ਬੈਂਕ',
+ editPay:'ਭੁਗਤਾਨ ਸੋਧੋ',
+ balance:'ਕੁੱਲ ਬਕਾਇਆ',advance:'ਪੇਸ਼ਗੀ ਜਮ੍ਹਾਂ',monthsOwed:'ਬਕਾਇਆ ਮਹੀਨੇ',payments:'ਭੁਗਤਾਨ',noPayments:'ਹਾਲੇ ਕੋਈ ਭੁਗਤਾਨ ਨਹੀਂ।',nothingOwed:'ਕੋਈ ਬਕਾਇਆ ਨਹੀਂ। ਸਭ ਠੀਕ ਹੈ!',
+ confirmDelT:'{n} ਅਤੇ ਉਸ ਦੇ ਸਾਰੇ {c} ਭੁਗਤਾਨ ਹਟਾ ਦੇਈਏ? ਇਹ ਵਾਪਸ ਨਹੀਂ ਹੋ ਸਕਦਾ।',confirmDelP:'{a} ਦਾ ਇਹ ਭੁਗਤਾਨ ਹਟਾ ਦੇਈਏ?',
+ yesDelete:'ਹਾਂ, ਹਟਾਓ',
+ paidToast:'{n}: {a} ਮਿਲ ਗਏ',undo:'ਵਾਪਸ',saved:'ਸੰਭਾਲ ਲਿਆ',deleted:'ਹਟਾ ਦਿੱਤਾ',
+ lang:'ਭਾਸ਼ਾ',ownerName:'ਤੁਹਾਡਾ ਨਾਂ (ਯਾਦ-ਸੁਨੇਹੇ ਵਿੱਚ ਜੁੜੇਗਾ, ਜ਼ਰੂਰੀ ਨਹੀਂ)',
+ backup:'ਬੈਕਅੱਪ ਅਤੇ ਬਹਾਲੀ',backupHint:'ਤੁਹਾਡਾ ਸਾਰਾ ਡਾਟਾ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਹੈ। ਸਮੇਂ-ਸਮੇਂ ਤੇ ਬੈਕਅੱਪ ਡਾਊਨਲੋਡ ਕਰ ਕੇ ਸੁਰੱਖਿਅਤ ਰੱਖੋ (ਜਿਵੇਂ ਗੂਗਲ ਡਰਾਈਵ ਵਿੱਚ ਜਾਂ ਆਪਣੇ ਆਪ ਨੂੰ ਈਮੇਲ ਕਰ ਲਓ)।',
+ export:'ਬੈਕਅੱਪ ਡਾਊਨਲੋਡ ਕਰੋ (JSON)',import:'ਬੈਕਅੱਪ ਤੋਂ ਬਹਾਲ ਕਰੋ',lastBackup:'ਆਖ਼ਰੀ ਬੈਕਅੱਪ: {d}',never:'ਕਦੇ ਨਹੀਂ',
+ importConfirm:'ਇਹ ਬੈਕਅੱਪ ਬਹਾਲ ਕਰੀਏ? ਐਪ ਵਿੱਚ ਮੌਜੂਦਾ ਸਾਰਾ ਡਾਟਾ ਬਦਲ ਜਾਵੇਗਾ ({t} ਕਿਰਾਏਦਾਰ, {p} ਭੁਗਤਾਨ)।',importOk:'ਬੈਕਅੱਪ ਬਹਾਲ ਹੋ ਗਿਆ',importBad:'ਇਹ ਫ਼ਾਈਲ ਸਹੀ ਬੈਕਅੱਪ ਨਹੀਂ ਹੈ।',
+ privacy:'ਪਰਦੇਦਾਰੀ',privacyTxt:'ਸਾਰਾ ਡਾਟਾ ਸਿਰਫ਼ ਇਸੇ ਡਿਵਾਈਸ ਵਿੱਚ ਰਹਿੰਦਾ ਹੈ। ਕੁਝ ਵੀ ਕਿਸੇ ਸਰਵਰ ਨੂੰ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ, ਨਾ ਕੋਈ ਖਾਤਾ, ਨਾ ਟਰੈਕਿੰਗ। WhatsApp ਸਿਰਫ਼ ਤੁਹਾਡੇ "ਯਾਦ ਕਰਵਾਓ" ਦਬਾਉਣ ਤੇ ਖੁੱਲ੍ਹਦਾ ਹੈ ਅਤੇ ਭੇਜਣਾ ਤੁਸੀਂ ਆਪ ਹੀ ਹੈ।',
+ pinTitle:'ਐਪ ਦਾ ਪਿੰਨ ਲੌਕ (ਜ਼ਰੂਰੀ ਨਹੀਂ)',pinHint:'ਐਪ ਖੋਲ੍ਹਣ ਵੇਲੇ 4–6 ਅੰਕਾਂ ਦਾ ਪਿੰਨ ਪੁੱਛਿਆ ਜਾਵੇਗਾ। ਇਹ ਸਾਦਾ ਪਰਦੇਦਾਰੀ ਲੌਕ ਹੈ, ਪੂਰੀ ਐਨਕ੍ਰਿਪਸ਼ਨ ਨਹੀਂ। ਪਿੰਨ ਭੁੱਲ ਜਾਓ ਤਾਂ ਸਾਈਟ ਡਾਟਾ ਸਾਫ਼ ਕਰਨਾ ਪਵੇਗਾ (ਬੈਕਅੱਪ ਨਾ ਹੋਇਆ ਡਾਟਾ ਚਲਾ ਜਾਵੇਗਾ), ਇਸ ਲਈ ਬੈਕਅੱਪ ਰੱਖੋ।',
+ setPin:'ਪਿੰਨ ਲਗਾਓ',changePin:'ਪਿੰਨ ਬਦਲੋ',removePin:'ਪਿੰਨ ਹਟਾਓ',curPin:'ਮੌਜੂਦਾ ਪਿੰਨ',newPin:'ਨਵਾਂ ਪਿੰਨ (4–6 ਅੰਕ)',confirmPin:'ਨਵਾਂ ਪਿੰਨ ਦੁਬਾਰਾ ਲਿਖੋ',pinMismatch:'ਪਿੰਨ ਆਪਸ ਵਿੱਚ ਨਹੀਂ ਮਿਲਦੇ',pinBad:'ਪਿੰਨ 4 ਤੋਂ 6 ਅੰਕਾਂ ਦਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ',pinWrong:'ਪਿੰਨ ਗ਼ਲਤ ਹੈ',pinSet:'ਪਿੰਨ ਲੱਗ ਗਿਆ',pinRemoved:'ਪਿੰਨ ਹਟਾ ਦਿੱਤਾ',
+ unlock:'ਖੋਲ੍ਹੋ',enterPin:'ਪਿੰਨ ਲਿਖੋ',locked:'ਕਿਰਾਇਆ ਹਿਸਾਬ ਲੌਕ ਹੈ',lockNow:'ਹੁਣੇ ਲੌਕ ਕਰੋ',
+ install:'ਹੋਮ ਸਕ੍ਰੀਨ ਤੇ ਜੋੜੋ',installBtn:'ਐਪ ਇੰਸਟਾਲ ਕਰੋ',installHow:'ਐਂਡਰਾਇਡ (Chrome): ਮੀਨੂ ⋮ → Add to Home screen / Install app। ਆਈਫ਼ੋਨ/ਆਈਪੈਡ (Safari): Share → Add to Home Screen।',
+ remindMsg:'ਸਤ ਸ੍ਰੀ ਅਕਾਲ {name} ਜੀ, {month} ਦਾ ਕਿਰਾਇਆ {amt}{shop} ਅਜੇ ਬਾਕੀ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੀ ਸਹੂਲਤ ਅਨੁਸਾਰ ਜਲਦੀ ਦੇ ਦੇਣਾ ਜੀ। ਧੰਨਵਾਦ।',
+ invalid:'ਕਿਰਪਾ ਕਰਕੇ ਖਾਨੇ ਜਾਂਚੋ',needName:'ਨਾਂ ਲਿਖੋ',needRent:'ਕਿਰਾਏ ਦੀ ਰਕਮ ਲਿਖੋ',needAmt:'ਰਕਮ ਲਿਖੋ',badMonth:'ਮਹੀਨਾ YYYY-MM ਰੂਪ ਵਿੱਚ ਲਿਖੋ',ended:'ਖ਼ਤਮ',
+ startsOn:'{m} ਤੋਂ'
+}};
+var S=load();
+var ui={tab:'month',ym:ymNow(),locked:false};
+var deferredInstall=null,undoFn=null,toastTimer=null,hiddenAt=0;
+
+/* ---------- helpers ---------- */
+function $(s){return document.querySelector(s);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function str(v,n){return String(v==null?'':v).trim().slice(0,n);}
+function tr(k){return (TX[S.lang]&&TX[S.lang][k])||TX.en[k]||k;}
+function tpl(s,o){return String(s).replace(/\{(\w+)\}/g,function(m,k){return o&&o[k]!=null?o[k]:'';});}
+function t_(k,o){return tpl(tr(k),o);}
+function fmt(n){n=Number(n||0);var f=Math.abs(n%1)>0.0001;return '₹'+n.toLocaleString('en-IN',{minimumFractionDigits:f?2:0,maximumFractionDigits:2});}
+function pad(n){return (n<10?'0':'')+n;}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function todayISO(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function ymNow(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1);}
+function isYm(s){return /^\d{4}-(0[1-9]|1[0-2])$/.test(String(s||''));}
+function isDate(s){return /^\d{4}-\d{2}-\d{2}$/.test(String(s||''))&&!isNaN(new Date(s+'T00:00:00').getTime());}
+function ymAdd(ym,n){var p=ym.split('-'),y=+p[0],m=+p[1]-1+n;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+pad(m+1);}
+function ymLabel(ym){var p=ym.split('-');return MON[S.lang][+p[1]-1]+' '+p[0];}
+function dateLabel(d){var p=d.split('-');return (+p[2])+' '+MON[S.lang][+p[1]-1].slice(0,S.lang==='en'?3:99)+' '+p[0];}
+function daysIn(y,m){return new Date(y,m,0).getDate();}
+function sum(a){return a.reduce(function(x,y){return x+y;},0);}
+function ic(name){
+ var d={month:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  tenants:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 5a3.5 3.5 0 010 7M18 14.5c2.2.6 3.5 2.6 3.5 5.5"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
+ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+d[name]+'</svg>';
+}
+
+/* ---------- data ---------- */
+function blank(){return {tenants:[],payments:[],lang:(navigator.language||'').toLowerCase().indexOf('pa')===0?'pa':'en',owner:'',lastBackup:''};}
+function sanitize(o){
+ var r=blank();
+ if(!o||typeof o!=='object')return r;
+ var ids={};
+ (Array.isArray(o.tenants)?o.tenants:[]).forEach(function(t){
+  if(!t||typeof t!=='object')return;
+  var id=str(t.id,40);if(!id||ids[id])return;
+  var rent=Number(t.rent);if(!isFinite(rent)||rent<0)return;
+  var due=parseInt(t.due,10);if(!(due>=1&&due<=31))due=1;
+  ids[id]=1;
+  r.tenants.push({id:id,name:str(t.name,80)||'?',shop:str(t.shop,80),phone:str(t.phone,24),rent:rent,due:due,notes:str(t.notes,500),start:isYm(t.start)?t.start:ymNow(),end:isYm(t.end)?t.end:''});
+ });
+ var pids={};
+ (Array.isArray(o.payments)?o.payments:[]).forEach(function(p){
+  if(!p||typeof p!=='object')return;
+  var amt=Number(p.amount),tid=str(p.tid,40);
+  if(!ids[tid]||!isFinite(amt)||amt<=0)return;
+  var id=str(p.id,40)||uid();if(pids[id])id=uid();pids[id]=1;
+  r.payments.push({id:id,tid:tid,month:isYm(p.month)?p.month:ymNow(),amount:amt,date:isDate(p.date)?p.date:todayISO(),mode:(p.mode==='upi'||p.mode==='bank')?p.mode:'cash',note:str(p.note,200)});
+ });
+ if(o.lang==='pa'||o.lang==='en')r.lang=o.lang;
+ r.owner=str(o.owner,60);
+ r.lastBackup=str(o.lastBackup,40);
+ return r;
+}
+function load(){try{var raw=localStorage.getItem(KEY);if(raw)return sanitize(JSON.parse(raw));}catch(e){}return blank();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(e){toast('Could not save (storage full or blocked)');return false;}}
+function tenantById(id){for(var i=0;i<S.tenants.length;i++)if(S.tenants[i].id===id)return S.tenants[i];return null;}
+function activeIn(t,ym){return t.start<=ym&&(!t.end||ym<=t.end);}
+function paidFor(t,ym){return sum(S.payments.filter(function(p){return p.tid===t.id&&p.month===ym;}).map(function(p){return p.amount;}));}
+function dueDay(t,ym){var p=ym.split('-');return Math.min(t.due,daysIn(+p[0],+p[1]));}
+function isOverdue(t,ym){var now=ymNow();if(ym<now)return true;if(ym>now)return false;return new Date().getDate()>dueDay(t,ym);}
+function statusOf(t,ym){
+ var paid=paidFor(t,ym);
+ if(paid>=t.rent)return 'paid';
+ if(isOverdue(t,ym))return 'overdue';
+ return paid>0?'partial':'pending';
+}
+function monthsRange(t){var out=[],last=ymNow();if(t.end&&t.end<last)last=t.end;var m=t.start,g=0;while(m<=last&&g++<1200){out.push(m);m=ymAdd(m,1);}return out;}
+function balance(t){
+ var due=monthsRange(t).length*t.rent;
+ var paid=sum(S.payments.filter(function(p){return p.tid===t.id;}).map(function(p){return p.amount;}));
+ return due-paid;
+}
+
+/* ---------- views ---------- */
+function render(){
+ document.documentElement.lang=S.lang==='pa'?'pa':'en';
+ $('#ttl').textContent=tr('title');
+ document.title=tr('title');
+ $('#langBtn').textContent=S.lang==='en'?'ਪੰਜਾਬੀ':'English';
+ $('#lockBtn').style.display=hasPin()?'':'none';
+ var tabs=[['month','tabMonth'],['tenants','tabTenants'],['settings','tabSettings']];
+ $('#nav').innerHTML=tabs.map(function(x){return '<button data-act="tab" data-v="'+x[0]+'" class="'+(ui.tab===x[0]?'on':'')+'">'+ic(x[0])+'<span>'+esc(tr(x[1]))+'</span></button>';}).join('');
+ var v=$('#view');
+ v.innerHTML=ui.tab==='month'?viewMonth():ui.tab==='tenants'?viewTenants():viewSettings();
+}
+function badge(st){var k={paid:'paid',partial:'partial',pending:'pend',overdue:'overdue'}[st];return '<span class="badge b-'+st+'">'+esc(tr(k))+'</span>';}
+function viewMonth(){
+ var ym=ui.ym,list=S.tenants.filter(function(t){return activeIn(t,ym);});
+ var exp=sum(list.map(function(t){return t.rent;}));
+ var col=sum(list.map(function(t){return paidFor(t,ym);}));
+ var pend=sum(list.map(function(t){return Math.max(0,t.rent-paidFor(t,ym));}));
+ var np=list.filter(function(t){return paidFor(t,ym)>=t.rent;}).length;
+ var pct=exp>0?Math.min(100,Math.round(col/exp*100)):0;
+ var h='<div class="monthbar"><button data-act="prevM" aria-label="Previous month">‹</button><div class="lbl">'+esc(ymLabel(ym))+'</div><button data-act="nextM" aria-label="Next month">›</button></div>';
+ if(ym!==ymNow())h+='<div style="text-align:center;margin:-4px 0 10px"><button class="small ghost" data-act="thisM">'+esc(tr('today'))+'</button></div>';
+ h+='<div class="tiles"><div class="tile"><div class="k">'+esc(tr('expected'))+'</div><div class="v">'+fmt(exp)+'</div></div>'+
+  '<div class="tile teal"><div class="k">'+esc(tr('collected'))+'</div><div class="v">'+fmt(col)+'</div></div>'+
+  '<div class="tile gold"><div class="k">'+esc(tr('pending'))+'</div><div class="v">'+fmt(pend)+'</div></div>'+
+  '<div class="tile"><div class="k">'+esc(tr('paidCount'))+'</div><div class="v">'+np+' <span class="muted" style="font-size:15px">'+esc(tr('of'))+' '+list.length+'</span></div></div></div>'+
+  '<div class="bar"><i style="width:'+pct+'%"></i></div>';
+ if(!S.tenants.length)return h+emptyBlock();
+ if(!list.length)return h+'<div class="card muted empty">'+esc(tr('noneThisMonth'))+'</div>';
+ var order={overdue:0,pending:1,partial:2,paid:3};
+ list=list.slice().sort(function(a,b){var d=order[statusOf(a,ym)]-order[statusOf(b,ym)];return d||a.name.localeCompare(b.name);});
+ list.forEach(function(t){
+  var st=statusOf(t,ym),paid=paidFor(t,ym),left=Math.max(0,t.rent-paid),pc=t.rent>0?Math.min(100,Math.round(paid/t.rent*100)):100;
+  h+='<div class="card"><div class="between"><div style="min-width:0"><div class="name">'+esc(t.name)+'</div><div class="muted">'+esc(t.shop||'')+(t.shop?' · ':'')+esc(t_('dueBy',{d:dueDay(t,ym)}))+'</div></div>'+badge(st)+'</div>'+
+   '<div class="nums"><span>'+esc(tr('rent'))+' <b>'+fmt(t.rent)+'</b></span><span>'+esc(tr('paidAmt'))+' <b>'+fmt(paid)+'</b></span><span>'+esc(tr('left'))+' <b>'+fmt(left)+'</b></span></div>'+
+   '<div class="bar"><i style="width:'+pc+'%"></i></div><div class="actions">';
+  if(left>0)h+='<button class="primary" data-act="markPaid" data-id="'+esc(t.id)+'">✓ '+esc(tr('markPaid'))+'</button>';
+  h+='<button data-act="addPay" data-id="'+esc(t.id)+'">+ '+esc(tr('addPay'))+'</button>';
+  if(left>0)h+='<a class="btn teal" target="_blank" rel="noopener noreferrer" href="'+esc(waLink(t,ym))+'">'+esc(tr('remind'))+'</a>';
+  h+='<button data-act="history" data-id="'+esc(t.id)+'">'+esc(tr('history'))+'</button></div></div>';
+ });
+ return h;
+}
+function emptyBlock(){return '<div class="card empty"><div class="name">'+esc(tr('noTenants'))+'</div><p class="muted">'+esc(tr('noTenantsHint'))+'</p><button class="primary" data-act="addTenant">+ '+esc(tr('addTenant'))+'</button></div>';}
+function viewTenants(){
+ if(!S.tenants.length)return emptyBlock();
+ var h='<div class="between" style="margin-bottom:10px"><h2 style="margin:0">'+esc(tr('tabTenants'))+' ('+S.tenants.length+')</h2><button class="primary small" data-act="addTenant">+ '+esc(tr('addTenant'))+'</button></div>';
+ S.tenants.slice().sort(function(a,b){return a.name.localeCompare(b.name);}).forEach(function(t){
+  var b=balance(t),ended=t.end&&t.end<ymNow();
+  h+='<div class="card"><div class="between"><div style="min-width:0"><div class="name">'+esc(t.name)+(ended?' <span class="badge b-pending">'+esc(tr('ended'))+'</span>':'')+'</div><div class="muted">'+esc(t.shop||'—')+(t.phone?' · '+esc(t.phone):'')+'</div></div>'+
+   '<div style="text-align:right"><div class="muted" style="font-size:13px">'+esc(b>=0?tr('balance'):tr('advance'))+'</div><div style="font-weight:700;color:'+(b>0?'var(--coral)':'var(--ok)')+'">'+fmt(Math.abs(b))+'</div></div></div>'+
+   '<div class="nums"><span>'+esc(tr('rent'))+' <b>'+fmt(t.rent)+'</b></span><span>'+esc(t_('dueBy',{d:t.due}))+'</span><span>'+esc(t_('startsOn',{m:ymLabel(t.start)}))+'</span></div>'+
+   (t.notes?'<div class="muted" style="font-size:14px">'+esc(t.notes)+'</div>':'')+
+   '<div class="actions"><button data-act="history" data-id="'+esc(t.id)+'">'+esc(tr('history'))+'</button><button data-act="editTenant" data-id="'+esc(t.id)+'">'+esc(tr('edit'))+'</button></div></div>';
+ });
+ return h;
+}
+function viewSettings(){
+ var h='<div class="card"><h2>'+esc(tr('lang'))+'</h2><div class="seg"><button data-act="setLang" data-v="en" class="'+(S.lang==='en'?'on':'')+'">English</button><button data-act="setLang" data-v="pa" class="'+(S.lang==='pa'?'on':'')+'">ਪੰਜਾਬੀ</button></div>'+
+  '<label for="owner">'+esc(tr('ownerName'))+'</label><input id="owner" maxlength="60" value="'+esc(S.owner)+'" autocomplete="off"></div>';
+ h+='<div class="card"><h2>'+esc(tr('backup'))+'</h2><p class="muted">'+esc(tr('backupHint'))+'</p><div class="row"><button class="primary" data-act="export">⬇ '+esc(tr('export'))+'</button><button data-act="import">⬆ '+esc(tr('import'))+'</button></div>'+
+  '<p class="muted" style="font-size:14px">'+esc(t_('lastBackup',{d:S.lastBackup?dateLabel(S.lastBackup.slice(0,10)):tr('never')}))+'</p><input type="file" id="file" accept="application/json,.json" style="display:none"></div>';
+ h+='<div class="card"><h2>'+esc(tr('pinTitle'))+'</h2><p class="muted">'+esc(tr('pinHint'))+'</p><div class="row">';
+ if(hasPin())h+='<button data-act="pinForm" data-v="change">'+esc(tr('changePin'))+'</button><button class="danger" data-act="pinForm" data-v="remove">'+esc(tr('removePin'))+'</button><button data-act="lockNow">🔒 '+esc(tr('lockNow'))+'</button>';
+ else h+='<button class="primary" data-act="pinForm" data-v="set">'+esc(tr('setPin'))+'</button>';
+ h+='</div></div>';
+ h+='<div class="card"><h2>'+esc(tr('install'))+'</h2><p class="muted">'+esc(tr('installHow'))+'</p>'+(deferredInstall?'<button class="primary" data-act="install">'+esc(tr('installBtn'))+'</button>':'')+'</div>';
+ h+='<div class="card"><h2>'+esc(tr('privacy'))+'</h2><p class="muted">'+esc(tr('privacyTxt'))+'</p></div>';
+ return h;
+}
+
+/* ---------- sheets, confirm, toast ---------- */
+function openSheet(html){var s=$('#sheet');s.innerHTML='<div class="sheet-bg" data-act="close"></div><div class="sheet-box" role="dialog" aria-modal="true">'+html+'</div>';s.classList.add('open');}
+function closeSheet(){var s=$('#sheet');s.classList.remove('open');s.innerHTML='';}
+function confirmBox(msg,yes){
+ return new Promise(function(res){
+  var c=$('#confirm');c.innerHTML='<div class="box"><p style="margin-top:0">'+esc(msg)+'</p><div class="row"><button data-c="0">'+esc(tr('cancel'))+'</button><button class="danger" data-c="1">'+esc(yes||tr('yesDelete'))+'</button></div></div>';
+  c.classList.add('open');
+  c.onclick=function(e){var b=e.target.closest('button');if(!b)return;c.classList.remove('open');c.innerHTML='';c.onclick=null;res(b.getAttribute('data-c')==='1');};
+ });
+}
+function toast(msg,undo){
+ var el=$('#toast');undoFn=undo||null;
+ el.innerHTML='<div class="t"><span>'+esc(msg)+'</span>'+(undo?'<button data-act="undo">'+esc(tr('undo'))+'</button>':'')+'</div>';
+ el.classList.add('open');clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('open');undoFn=null;},undo?6000:2500);
+}
+function tenantForm(id){
+ var t=id?tenantById(id):null,v=t||{name:'',shop:'',phone:'',rent:'',due:1,start:ui.ym,end:'',notes:''};
+ openSheet('<h2>'+esc(t?tr('editTenant'):tr('addTenant'))+'</h2><form data-form="tenant" novalidate><input type="hidden" name="id" value="'+esc(t?t.id:'')+'">'+
+  '<label>'+esc(tr('tName'))+'</label><input name="name" required maxlength="80" value="'+esc(v.name)+'" autocomplete="off">'+
+  '<label>'+esc(tr('tShop'))+'</label><input name="shop" maxlength="80" value="'+esc(v.shop)+'" autocomplete="off">'+
+  '<label>'+esc(tr('tPhone'))+'</label><input name="phone" type="tel" inputmode="tel" maxlength="24" value="'+esc(v.phone)+'" autocomplete="off">'+
+  '<div class="grid2"><div><label>'+esc(tr('tRent'))+'</label><input name="rent" type="number" inputmode="decimal" min="0" step="any" value="'+esc(v.rent)+'"></div>'+
+  '<div><label>'+esc(tr('tDue'))+'</label><input name="due" type="number" inputmode="numeric" min="1" max="31" value="'+esc(v.due)+'"></div></div>'+
+  '<div class="grid2"><div><label>'+esc(tr('tStart'))+'</label><input name="start" type="month" value="'+esc(v.start)+'"></div>'+
+  '<div><label>'+esc(tr('tEnd'))+'</label><input name="end" type="month" value="'+esc(v.end)+'"></div></div>'+
+  '<label>'+esc(tr('tNotes'))+'</label><textarea name="notes" maxlength="500">'+esc(v.notes)+'</textarea>'+
+  '<div class="row" style="margin-top:16px"><button type="button" data-act="close">'+esc(tr('cancel'))+'</button><button class="primary" type="submit">'+esc(tr('save'))+'</button></div>'+
+  (t?'<div style="margin-top:12px"><button type="button" class="danger full" data-act="delTenant" data-id="'+esc(t.id)+'">'+esc(tr('del'))+'</button></div>':'')+'</form>');
+}
+function payForm(tid,pid,month){
+ var t=tenantById(tid);if(!t)return;
+ var p=null;if(pid)p=S.payments.filter(function(x){return x.id===pid;})[0];
+ var m=p?p.month:(month||ui.ym);
+ var left=Math.max(0,t.rent-paidFor(t,m));
+ var v=p||{amount:left||'',date:todayISO(),mode:'cash',note:''};
+ var modes=['cash','upi','bank'].map(function(x){return '<option value="'+x+'"'+(v.mode===x?' selected':'')+'>'+esc(tr(x))+'</option>';}).join('');
+ openSheet('<h2>'+esc(p?tr('editPay'):tr('addPay'))+'</h2><div class="muted">'+esc(t.name)+(t.shop?' · '+esc(t.shop):'')+'</div><form data-form="pay" novalidate><input type="hidden" name="tid" value="'+esc(tid)+'"><input type="hidden" name="id" value="'+esc(p?p.id:'')+'">'+
+  '<label>'+esc(tr('pAmount'))+'</label><input name="amount" type="number" inputmode="decimal" min="0" step="any" value="'+esc(v.amount)+'">'+
+  '<div class="grid2"><div><label>'+esc(tr('pDate'))+'</label><input name="date" type="date" value="'+esc(v.date)+'"></div><div><label>'+esc(tr('pMonth'))+'</label><input name="month" type="month" value="'+esc(m)+'"></div></div>'+
+  '<label>'+esc(tr('pMode'))+'</label><select name="mode">'+modes+'</select>'+
+  '<label>'+esc(tr('pNote'))+'</label><input name="note" maxlength="200" value="'+esc(v.note)+'" autocomplete="off">'+
+  '<div class="row" style="margin-top:16px"><button type="button" data-act="close">'+esc(tr('cancel'))+'</button><button class="primary" type="submit">'+esc(tr('save'))+'</button></div></form>');
+}
+function historySheet(id){
+ var t=tenantById(id);if(!t)return;
+ var b=balance(t),pays=S.payments.filter(function(p){return p.tid===id;}).sort(function(a,c){return a.date<c.date?1:a.date>c.date?-1:0;});
+ var owed=monthsRange(t).map(function(m){return {m:m,o:t.rent-paidFor(t,m)};}).filter(function(x){return x.o>0;}).reverse();
+ var h='<div class="between"><div><h2 style="margin:0">'+esc(t.name)+'</h2><div class="muted">'+esc(t.shop||'')+'</div></div><button class="small" data-act="close">✕</button></div>'+
+  '<div class="card" style="margin-top:12px"><div class="muted">'+esc(b>=0?tr('balance'):tr('advance'))+'</div><div class="big" style="color:'+(b>0?'var(--coral)':'var(--ok)')+'">'+fmt(Math.abs(b))+'</div></div>'+
+  '<div class="row"><button class="primary" data-act="addPay" data-id="'+esc(id)+'">+ '+esc(tr('addPay'))+'</button><button data-act="editTenant" data-id="'+esc(id)+'">'+esc(tr('edit'))+'</button></div>'+
+  '<h3>'+esc(tr('monthsOwed'))+'</h3>';
+ if(!owed.length)h+='<div class="muted">'+esc(tr('nothingOwed'))+'</div>';
+ else h+='<div class="list">'+owed.map(function(x){return '<div><span>'+esc(ymLabel(x.m))+'</span><span style="display:flex;gap:8px;align-items:center"><b style="color:var(--coral)">'+fmt(x.o)+'</b><button class="small" data-act="addPay" data-id="'+esc(id)+'" data-m="'+x.m+'">+</button></span></div>';}).join('')+'</div>';
+ h+='<h3>'+esc(tr('payments'))+'</h3>';
+ if(!pays.length)h+='<div class="muted">'+esc(tr('noPayments'))+'</div>';
+ else h+='<div class="list">'+pays.map(function(p){return '<div><span><b>'+fmt(p.amount)+'</b> · '+esc(tr(p.mode))+'<br><span class="muted" style="font-size:13px">'+esc(dateLabel(p.date))+' · '+esc(ymLabel(p.month))+(p.note?' · '+esc(p.note):'')+'</span></span><span style="display:flex;gap:6px"><button class="small" data-act="editPay" data-id="'+esc(p.id)+'">'+esc(tr('edit'))+'</button><button class="small danger" data-act="delPay" data-id="'+esc(p.id)+'">✕</button></span></div>';}).join('')+'</div>';
+ openSheet(h);
+}
+function normPhone(p){var d=String(p||'').replace(/\D/g,'');if(!d)return '';if(d.length===11&&d.charAt(0)==='0')d=d.slice(1);if(d.length===10)d='91'+d;return d;}
+function waLink(t,ym){
+ var left=Math.max(0,t.rent-paidFor(t,ym));
+ var msg=t_('remindMsg',{name:t.name,month:ymLabel(ym),amt:fmt(left),shop:t.shop?' ('+t.shop+')':''});
+ if(S.owner)msg+='\n— '+S.owner;
+ return 'https://wa.me/'+normPhone(t.phone)+'?text='+encodeURIComponent(msg);
+}
+
+/* ---------- actions ---------- */
+function addPayment(p){S.payments.push(p);return save();}
+function doExport(){
+ var now=new Date();S.lastBackup=now.toISOString();save();
+ var data={app:'rent-tracker',version:1,exported:S.lastBackup,lang:S.lang,owner:S.owner,tenants:S.tenants,payments:S.payments};
+ var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='rent-tracker-backup-'+todayISO()+'.json';
+ document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
+ render();
+}
+function doImport(file){
+ var rd=new FileReader();
+ rd.onload=function(){
+  var o;try{o=JSON.parse(rd.result);}catch(e){toast(tr('importBad'));return;}
+  if(!o||typeof o!=='object'||!Array.isArray(o.tenants)||!Array.isArray(o.payments)){toast(tr('importBad'));return;}
+  var n=sanitize(o);
+  confirmBox(t_('importConfirm',{t:n.tenants.length,p:n.payments.length}),tr('import')).then(function(ok){
+   if(!ok)return;
+   n.lastBackup=S.lastBackup;S=n;save();ui.ym=ymNow();render();toast(tr('importOk'));
+  });
+ };
+ rd.onerror=function(){toast(tr('importBad'));};
+ rd.readAsText(file);
+}
+document.addEventListener('click',function(e){
+ var el=e.target.closest('[data-act]');if(!el)return;
+ var act=el.getAttribute('data-act'),id=el.getAttribute('data-id'),v=el.getAttribute('data-v');
+ switch(act){
+  case 'tab':ui.tab=v;render();window.scrollTo(0,0);break;
+  case 'prevM':ui.ym=ymAdd(ui.ym,-1);render();break;
+  case 'nextM':ui.ym=ymAdd(ui.ym,1);render();break;
+  case 'thisM':ui.ym=ymNow();render();break;
+  case 'toggleLang':S.lang=S.lang==='en'?'pa':'en';save();render();break;
+  case 'setLang':S.lang=v;save();render();break;
+  case 'close':closeSheet();break;
+  case 'addTenant':tenantForm(null);break;
+  case 'editTenant':tenantForm(id);break;
+  case 'delTenant':{
+   var t=tenantById(id);if(!t)break;
+   var c=S.payments.filter(function(p){return p.tid===id;}).length;
+   confirmBox(t_('confirmDelT',{n:t.name,c:c})).then(function(ok){if(!ok)return;S.tenants=S.tenants.filter(function(x){return x.id!==id;});S.payments=S.payments.filter(function(p){return p.tid!==id;});save();closeSheet();render();toast(tr('deleted'));});
+   break;}
+  case 'markPaid':{
+   var t2=tenantById(id);if(!t2)break;
+   var left=Math.max(0,t2.rent-paidFor(t2,ui.ym));if(left<=0)break;
+   var np={id:uid(),tid:id,month:ui.ym,amount:left,date:todayISO(),mode:'cash',note:''};
+   if(addPayment(np)){render();toast(t_('paidToast',{n:t2.name,a:fmt(left)}),function(){S.payments=S.payments.filter(function(p){return p.id!==np.id;});save();render();});}
+   break;}
+  case 'addPay':payForm(id,null,el.getAttribute('data-m'));break;
+  case 'editPay':{var pp=S.payments.filter(function(x){return x.id===id;})[0];if(pp)payForm(pp.tid,pp.id);break;}
+  case 'delPay':{
+   var p2=S.payments.filter(function(x){return x.id===id;})[0];if(!p2)break;
+   confirmBox(t_('confirmDelP',{a:fmt(p2.amount)})).then(function(ok){if(!ok)return;S.payments=S.payments.filter(function(x){return x.id!==id;});save();render();historySheet(p2.tid);toast(tr('deleted'));});
+   break;}
+  case 'history':historySheet(id);break;
+  case 'undo':if(undoFn){undoFn();undoFn=null;}$('#toast').classList.remove('open');break;
+  case 'export':doExport();break;
+  case 'import':{var f=$('#file');if(f){f.value='';f.click();}break;}
+  case 'pinForm':pinForm(v);break;
+  case 'lockNow':lock();break;
+  case 'install':if(deferredInstall){deferredInstall.prompt();deferredInstall=null;render();}break;
+ }
+});
+document.addEventListener('change',function(e){
+ if(e.target&&e.target.id==='file'&&e.target.files&&e.target.files[0])doImport(e.target.files[0]);
+});
+document.addEventListener('input',function(e){
+ if(e.target&&e.target.id==='owner'){S.owner=str(e.target.value,60);save();}
+});
+document.addEventListener('submit',function(e){
+ var f=e.target;var kind=f.getAttribute&&f.getAttribute('data-form');if(!kind)return;
+ e.preventDefault();
+ var fd=new FormData(f),g=function(k){return String(fd.get(k)==null?'':fd.get(k)).trim();};
+ if(kind==='tenant'){
+  var name=g('name'),rent=Number(g('rent')),due=parseInt(g('due'),10),start=g('start'),end=g('end');
+  if(!name){toast(tr('needName'));return;}
+  if(g('rent')===''||!isFinite(rent)||rent<=0){toast(tr('needRent'));return;}
+  if(!(due>=1&&due<=31))due=1;
+  if(!isYm(start)||(end&&!isYm(end))){toast(tr('badMonth'));return;}
+  var rec={name:name.slice(0,80),shop:g('shop').slice(0,80),phone:g('phone').slice(0,24),rent:rent,due:due,start:start,end:end,notes:g('notes').slice(0,500)};
+  var id=g('id'),t=id?tenantById(id):null;
+  if(t){for(var k in rec)t[k]=rec[k];}else{rec.id=uid();S.tenants.push(rec);}
+  if(save()){closeSheet();ui.ym=ui.ym<start&&!t?start:ui.ym;render();toast(tr('saved'));}
+ }else if(kind==='pay'){
+  var amt=Number(g('amount')),month=g('month'),date=g('date');
+  if(g('amount')===''||!isFinite(amt)||amt<=0){toast(tr('needAmt'));return;}
+  if(!isYm(month)){toast(tr('badMonth'));return;}
+  if(!isDate(date))date=todayISO();
+  var mode=g('mode');if(mode!=='upi'&&mode!=='bank')mode='cash';
+  var pid=g('id'),ex=pid?S.payments.filter(function(x){return x.id===pid;})[0]:null;
+  var o={tid:g('tid'),month:month,amount:amt,date:date,mode:mode,note:g('note').slice(0,200)};
+  if(ex){for(var k2 in o)ex[k2]=o[k2];}else{o.id=uid();S.payments.push(o);}
+  if(save()){closeSheet();ui.ym=month;render();toast(tr('saved'));}
+ }else if(kind==='pin'){
+  pinSubmit(f,g);
+ }
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeSheet();}});
+
+/* ---------- PIN lock (optional) ---------- */
+function hasPin(){try{var p=JSON.parse(localStorage.getItem(PINKEY));return !!(p&&p.salt&&p.hash);}catch(e){return false;}}
+function hex(buf){return Array.prototype.map.call(new Uint8Array(buf),function(b){return ('0'+b.toString(16)).slice(-2);}).join('');}
+function hashPin(pin,salt){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pin)).then(hex);}
+function checkPin(pin){
+ var p;try{p=JSON.parse(localStorage.getItem(PINKEY));}catch(e){return Promise.resolve(false);}
+ if(!p)return Promise.resolve(false);
+ return hashPin(pin,p.salt).then(function(h){return h===p.hash;});
+}
+function pinForm(mode){
+ var h='<h2>'+esc(mode==='set'?tr('setPin'):mode==='change'?tr('changePin'):tr('removePin'))+'</h2><form data-form="pin" novalidate><input type="hidden" name="mode" value="'+mode+'">';
+ if(mode!=='set')h+='<label>'+esc(tr('curPin'))+'</label><input name="cur" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off">';
+ if(mode!=='remove')h+='<label>'+esc(tr('newPin'))+'</label><input name="n1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"><label>'+esc(tr('confirmPin'))+'</label><input name="n2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off">';
+ h+='<div class="row" style="margin-top:16px"><button type="button" data-act="close">'+esc(tr('cancel'))+'</button><button class="primary" type="submit">'+esc(tr('save'))+'</button></div></form>';
+ openSheet(h);
+}
+function pinSubmit(f,g){
+ var mode=g('mode'),okPin=function(s){return /^\d{4,6}$/.test(s);};
+ var step=function(){
+  if(mode==='remove'){localStorage.removeItem(PINKEY);closeSheet();render();toast(tr('pinRemoved'));return;}
+  var n1=g('n1'),n2=g('n2');
+  if(!okPin(n1)){toast(tr('pinBad'));return;}
+  if(n1!==n2){toast(tr('pinMismatch'));return;}
+  var sb=new Uint8Array(16);crypto.getRandomValues(sb);var salt=hex(sb);
+  hashPin(n1,salt).then(function(h){localStorage.setItem(PINKEY,JSON.stringify({salt:salt,hash:h}));closeSheet();render();toast(tr('pinSet'));});
+ };
+ if(mode==='set')return step();
+ checkPin(g('cur')).then(function(ok){if(!ok){toast(tr('pinWrong'));return;}step();});
+}
+function lock(){
+ if(!hasPin())return;
+ ui.locked=true;closeSheet();
+ $('#view').style.display='none';$('#nav').style.display='none';
+ var l=$('#lock');
+ l.innerHTML='<svg viewBox="0 0 512 512" width="72" height="72" aria-hidden="true"><rect width="512" height="512" rx="110" fill="#0c1116"/><path d="M185 150H255C320 150 320 262 255 262H185M165 150H345M165 205H345M185 262L330 400" stroke="#e0a93b" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><h2 style="margin-top:14px">'+esc(tr('locked'))+'</h2><form id="lockForm"><input id="lockPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="••••" autocomplete="off" aria-label="'+esc(tr('enterPin'))+'"><p id="lockMsg" class="muted" style="min-height:24px;color:var(--coral)"></p><button class="primary full" type="submit" style="max-width:240px">'+esc(tr('unlock'))+'</button></form>';
+ l.classList.add('open');
+ $('#lockForm').onsubmit=function(e){
+  e.preventDefault();
+  checkPin($('#lockPin').value).then(function(ok){
+   if(ok){ui.locked=false;l.classList.remove('open');l.innerHTML='';$('#view').style.display='';$('#nav').style.display='';render();}
+   else{$('#lockMsg').textContent=tr('pinWrong');$('#lockPin').value='';}
+  });
+ };
+ setTimeout(function(){var i=$('#lockPin');if(i)i.focus();},50);
+}
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden){hiddenAt=Date.now();}
+ else if(hiddenAt&&Date.now()-hiddenAt>60000&&hasPin()&&!ui.locked){lock();}
+});
+
+/* ---------- PWA ---------- */
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;if(ui.tab==='settings'&&!ui.locked)render();});
+function appleIcon(){
+ try{
+  var c=document.createElement('canvas');c.width=c.height=180;var x=c.getContext('2d');
+  x.fillStyle='#0c1116';x.fillRect(0,0,180,180);x.scale(180/512,180/512);
+  x.strokeStyle='#e0a93b';x.lineWidth=34;x.lineCap='round';x.lineJoin='round';
+  x.stroke(new Path2D('M185 150H255C320 150 320 262 255 262H185M165 150H345M165 205H345M185 262L330 400'));
+  $('#appleIcon').href=c.toDataURL('image/png');
+ }catch(e){}
+}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+ window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
+}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+appleIcon();
+render();
+if(hasPin())lock();
+})();
+</script>
+</body>
+</html>
