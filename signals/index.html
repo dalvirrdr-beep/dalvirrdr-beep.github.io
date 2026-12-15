@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Signals – EVT</title>
+<meta name="theme-color" content="#07080c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Signals">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="signals.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../" data-t="back"></a>
+  <div class="brand"><b data-t="title"></b><small data-t="sub"></small></div>
+  <button id="langBtn" class="ghost" aria-label="language">EN</button>
+</header>
+<main>
+  <section class="card controls">
+    <label><span data-t="symbol"></span>
+      <input id="symbol" list="syms" autocapitalize="characters" spellcheck="false">
+      <datalist id="syms"><option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option><option>BNBUSDT</option><option>XRPUSDT</option></datalist></label>
+    <label><span data-t="tf"></span>
+      <select id="tf"><option>15m</option><option>1h</option><option>4h</option></select></label>
+    <label><span data-t="rr"></span>
+      <select id="R"><option value="1.5">1.5</option><option value="2">2</option><option value="3">3</option></select></label>
+    <label><span data-t="margin"></span><input id="margin" type="number" min="0" max="30" step="1" inputmode="decimal"></label>
+    <div class="btns"><button id="refreshBtn" class="btn" data-t="refresh"></button><button id="notifyBtn" class="ghost" data-t="notify"></button></div>
+    <div class="note" id="cd"></div>
+  </section>
+  <div id="status" class="card note" data-t="loading"></div>
+
+  <section id="sigCard" class="card sig none">
+    <h2><span data-t="signal"></span>: <span id="sigName">—</span></h2>
+    <p id="sigExplain" class="explain"></p>
+    <div id="sigRows"></div>
+  </section>
+  <section class="card"><div id="meta"></div></section>
+
+  <section class="card">
+    <h3 data-t="tails"></h3>
+    <table><thead><tr><th data-t="dist"></th><th data-t="upP"></th><th data-t="dnP"></th></tr></thead><tbody id="tailRows"></tbody></table>
+    <p class="note small" id="fitInfo"></p>
+  </section>
+
+  <section class="card">
+    <h3 data-t="sizing"></h3>
+    <div class="grid">
+      <label><span data-t="bankroll"></span><input id="bankroll" type="number" min="0" inputmode="decimal"></label>
+      <label><span data-t="cur"></span><select id="cur"><option>USDT</option><option>INR</option></select></label>
+      <label><span data-t="inr"></span><input id="inr" type="number" min="1" inputmode="decimal"></label>
+      <label><span data-t="risk"></span><input id="risk" type="number" min="0.1" max="2" step="0.1" inputmode="decimal"></label>
+      <label><span data-t="lev"></span><input id="lev" type="number" min="1" max="125" step="1" inputmode="numeric"></label>
+      <label><span data-t="side"></span><select id="side"><option value="auto" data-t="auto"></option><option value="long">LONG</option><option value="short">SHORT</option></select></label>
+    </div>
+    <div id="sizeOut"></div>
+  </section>
+
+  <section class="card">
+    <h3 data-t="bt"></h3>
+    <div id="btOut"></div>
+    <p class="note small" id="btNote"></p>
+  </section>
+
+  <p id="disc" class="disc"></p>
+</main>
+<script src="signals.js"></script>
+</body>
+</html>
